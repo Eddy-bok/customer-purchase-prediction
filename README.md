@@ -126,9 +126,7 @@ notebooks/customer_purchase_prediction_logistic_regression.ipynb
 * Matplotlib
 * Jupyter Notebook
 
-## Portfolio Relevance
 
-This project demonstrates foundational machine learning knowledge, including binary classification, logistic regression, cost functions, gradient descent, regularization, and model interpretation.
 
 ## Author
 
