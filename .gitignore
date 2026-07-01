@@ -1,30 +1,29 @@
-@'
 # Python cache
 __pycache__/
-*.pyc
-
-# Jupyter Notebook checkpoints
-.ipynb_checkpoints/
+*.py[cod]
+*$py.class
 
 # Virtual environments
 .venv/
 venv/
 env/
+ENV/
 
-# Environment variables and secrets
-.env
-*.env
+# Jupyter checkpoints
+.ipynb_checkpoints/
 
 # OS files
 .DS_Store
 Thumbs.db
 
-# Data and generated artifacts
-data/raw/
-data/interim/
-outputs/
-models/
-*.pkl
-*.joblib
-*.zip
-'@ | Set-Content .gitignore
+# Editor files
+.vscode/
+.idea/
+
+# Temporary files
+*.log
+*.tmp
+
+# Optional: ignore large or restricted raw data files
+# Uncomment this if you do not want to commit the dataset
+# data/*.csv

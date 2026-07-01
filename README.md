@@ -1,134 +1,297 @@
-# Customer Purchase Prediction Using Logistic Regression
+# Customer Purchase Prediction and Conversion Analytics
 
 ## About
 
-This project implements logistic regression from scratch to predict whether a customer is likely to make a purchase based on website browsing behavior.
+This project builds a predictive analytics workflow for identifying online shopping sessions that are likely to result in a purchase. Using session-level browsing behavior, visitor context, traffic information, and engagement metrics, the project models purchase likelihood and translates model outputs into business-facing conversion insights.
 
-The project uses a small sample dataset with two behavioral features: time spent on the website and number of pages visited. The goal is to demonstrate the core mechanics of logistic regression, including the sigmoid function, cost function, gradient descent, regularization, prediction, and model evaluation.
+The project expands an earlier from-scratch logistic regression implementation into a full applied machine learning workflow using a larger customer behavior dataset, leakage-safe preprocessing, model comparison, threshold analysis, and feature-importance interpretation.
 
-## Project Overview
+## Project Objective
 
-Customer purchase prediction is a common business analytics problem in e-commerce and digital marketing. By analyzing browsing behavior, businesses can better understand purchase intent and identify users who may be more likely to convert.
+The goal of this project is to predict whether an online shopping session will result in revenue.
 
-This project walks through a manual implementation of logistic regression rather than relying directly on a machine learning library. It focuses on understanding how the algorithm works under the hood.
+The project focuses on three main questions:
 
-The workflow includes:
+1. Which customer browsing behaviors are associated with purchase conversion?
+2. Which machine learning model best identifies likely purchase sessions?
+3. How can model probabilities support a conversion-targeting use case?
 
-* Defining a small customer behavior dataset
-* Visualizing purchase and non-purchase patterns
-* Implementing the sigmoid function
-* Building the logistic regression cost function
-* Training model parameters with gradient descent
-* Testing different learning rates and regularization values
-* Making purchase predictions
-* Evaluating training accuracy
+A conversion-targeting use case means using predicted purchase probability to identify sessions or customers that may be worth targeting with marketing actions such as promotions, recommendations, retargeting, or personalized outreach.
 
 ## Dataset
 
-The dataset contains 6 customer sessions with the following variables:
+The project uses the Online Shoppers Purchasing Intention dataset from the UCI Machine Learning Repository. The dataset is licensed under CC BY 4.0.
 
-| Feature         | Description                                                               |
-| --------------- | ------------------------------------------------------------------------- |
-| Time on Website | Number of minutes a customer spent browsing                               |
-| Pages Visited   | Number of pages viewed during the session                                 |
-| Purchase        | Target variable, where `1` means purchased and `0` means did not purchase |
+Dataset source: UCI Machine Learning Repository — Online Shoppers Purchasing Intention Dataset.
 
-The dataset is manually defined inside the notebook and is used for instructional purposes.
+If you use this dataset, cite the original dataset/paper as requested by the repository.
 
-## Data Visualization
+Each row represents an online shopping session. The target variable is `Revenue`, where:
 
-![Customer Purchase Data](images/customer_purchase_data.png)
+- `False` means the session did not result in a purchase
+- `True` means the session resulted in a purchase
 
-The scatter plot shows customer sessions based on time spent on the website and number of pages visited. Customers who purchased are shown separately from customers who did not purchase.
+After duplicate removal, the cleaned modeling dataset contains:
 
-The visual pattern suggests that customers who spent more time on the website and visited more pages were more likely to make a purchase.
+- 12,205 sessions
+- 17 input features
+- 1 target variable
 
-## Methodology
+The target distribution is imbalanced:
 
-The project implements logistic regression step by step:
+| Outcome | Sessions | Percentage |
+|---|---:|---:|
+| No Purchase | 10,297 | 84.37% |
+| Purchase | 1,908 | 15.63% |
 
-1. **Sigmoid Function**
-   Converts model output into a probability between 0 and 1.
+Because purchase sessions are the minority class, the project evaluates models using precision, recall, F1-score, ROC-AUC, confusion matrices, and threshold analysis rather than relying on accuracy alone.
 
-2. **Cost Function**
-   Measures how far the model predictions are from the actual purchase labels.
+## Key Features
 
-3. **Gradient Descent**
-   Updates the weights and bias iteratively to reduce prediction error.
+The dataset includes behavioral, engagement, traffic, and visitor-context features such as:
 
-4. **Regularization**
-   Adds a penalty to large weights to reduce overfitting risk.
+- `ProductRelated`
+- `ProductRelated_Duration`
+- `BounceRates`
+- `ExitRates`
+- `PageValues`
+- `Month`
+- `OperatingSystems`
+- `Browser`
+- `Region`
+- `TrafficType`
+- `VisitorType`
+- `Weekend`
 
-5. **Prediction Function**
-   Converts predicted probabilities into class labels using a threshold of 0.5.
+Integer-coded variables such as `OperatingSystems`, `Browser`, `Region`, and `TrafficType` are treated as categorical features rather than continuous numeric variables.
 
-## Key Results
+## Workflow
 
-| Output            |                Value |
-| ----------------- | -------------------: |
-| Initial Cost      |               0.6931 |
-| Final Accuracy    |               100.0% |
-| Final Predictions | `[0, 0, 1, 1, 0, 1]` |
+The project workflow includes:
 
-The notebook also tested different learning rates and regularization values.
+1. Project setup and reproducible folder paths
+2. Dataset loading and inspection
+3. Duplicate review and removal
+4. Target distribution and class imbalance analysis
+5. Visitor-type and behavioral conversion analysis
+6. Feature grouping by modeling role
+7. Leakage-safe train-test split
+8. Preprocessing with `ColumnTransformer`
+9. Logistic Regression baseline model
+10. No-`PageValues` sensitivity check
+11. Random Forest model
+12. Gradient Boosting model
+13. Main model comparison
+14. Threshold analysis for the selected model
+15. Confusion matrix evaluation
+16. Feature-importance interpretation
+17. Final project conclusion and limitations
 
-| Learning Rate | Lambda | Regularized Cost |
-| ------------: | -----: | ---------------: |
-|         0.001 |      0 |           0.5001 |
-|         0.001 |   0.01 |           0.5001 |
-|         0.001 |    0.1 |           0.5006 |
-|          0.01 |      0 |           0.2780 |
-|          0.01 |   0.01 |           0.2785 |
-|          0.01 |    0.1 |           0.2830 |
-|           0.1 |      0 |           0.0161 |
-|           0.1 |   0.01 |           0.0346 |
-|           0.1 |    0.1 |           0.2010 |
+## Exploratory Insights
 
-## Important Note on Evaluation
+Purchase sessions showed stronger engagement patterns than non-purchase sessions.
 
-The reported 100% accuracy is based on the same small dataset used during training. This means the result should be interpreted as a demonstration of logistic regression mechanics, not as proof of real-world model generalization.
+Key behavioral differences included:
 
-A stronger future version of this project would use a larger dataset, train-test splitting, cross-validation, and additional evaluation metrics such as precision, recall, F1-score, and ROC-AUC.
+- Higher product-related page activity
+- Longer product-related browsing duration
+- Higher page-value signals
+- Lower exit behavior
+- Different visitor-type conversion patterns
 
-## Key Takeaways
+`PageValues` emerged as the strongest individual predictor, so the project included a no-`PageValues` sensitivity check to evaluate whether broader browsing and session-context features still contained useful predictive signal.
 
-* Logistic regression can model binary outcomes such as purchase or no purchase.
-* The sigmoid function converts linear model output into purchase probabilities.
-* Gradient descent improves the model by iteratively updating weights and bias.
-* Learning rate strongly affects how quickly the model reduces cost.
-* Regularization helps control model complexity, but its impact depends on the dataset and parameter settings.
-* Small datasets are useful for learning algorithm mechanics, but larger datasets are needed for real-world evaluation.
+## Models Compared
+
+The main model comparison used three model families:
+
+| Model | Role |
+|---|---|
+| Logistic Regression | Interpretable linear baseline |
+| Random Forest | Non-linear bagging ensemble |
+| Gradient Boosting | Boosted tree-based model |
+
+A separate no-`PageValues` Logistic Regression model was used as a feature-ablation sensitivity check, not as a separate model family.
+
+## Main Model Results
+
+| Model | Accuracy | Precision | Recall | F1 Score | ROC-AUC |
+|---|---:|---:|---:|---:|---:|
+| Logistic Regression — All Features | 0.8476 | 0.5084 | 0.7958 | 0.6204 | 0.9097 |
+| Random Forest — All Features | 0.8964 | 0.7345 | 0.5288 | 0.6149 | 0.9252 |
+| Gradient Boosting — All Features | 0.8669 | 0.5481 | 0.8508 | 0.6667 | 0.9377 |
+
+Gradient Boosting produced the strongest overall balance for the conversion-targeting objective, with the highest recall, F1-score, and ROC-AUC.
+
+## PageValues Sensitivity Check
+
+| Model | Accuracy | Precision | Recall | F1 Score | ROC-AUC |
+|---|---:|---:|---:|---:|---:|
+| Logistic Regression — All Features | 0.8476 | 0.5084 | 0.7958 | 0.6204 | 0.9097 |
+| Logistic Regression — Without PageValues | 0.6497 | 0.2792 | 0.7827 | 0.4116 | 0.7556 |
+
+Removing `PageValues` substantially reduced model performance, confirming that it is a dominant predictive feature. However, recall remained relatively strong, suggesting that other browsing and session-context features still contain useful purchase signals.
+
+## Final Selected Model
+
+The final selected model is:
+
+```text
+Gradient Boosting — Threshold 0.70
+```
+
+The selected operating point achieved:
+
+| Model | Accuracy | Precision | Recall | F1 Score | ROC-AUC |
+|---|---:|---:|---:|---:|---:|
+| Gradient Boosting — Threshold 0.70 | 0.8959 | 0.6435 | 0.7513 | 0.6932 | 0.9377 |
+
+At the selected threshold, the model correctly identified 287 of 382 actual purchase sessions while incorrectly flagging 159 non-purchase sessions as purchases.
+
+This threshold provides a practical balance between identifying likely buyers and controlling false positives.
+
+## Feature Importance
+
+The selected Gradient Boosting model relied most heavily on `PageValues`, confirming the exploratory analysis and sensitivity check.
+
+Because `PageValues` dominated the main feature-importance chart, a secondary feature-importance view was also created without `PageValues` in the visualization. This helped highlight additional predictive signals such as:
+
+- Month: November
+- Product-related browsing duration
+- Month: May
+- Exit rate
+- Administrative page activity
+- Product-related page activity
+- Bounce rate
+
+These importance scores should be interpreted as model-based predictive signals, not proof that any single feature directly causes a purchase.
+
+## Visual Results
+
+The project includes visualizations for:
+
+- Purchase outcome distribution
+- Conversion rate by visitor type
+- Behavioral differences by purchase outcome
+- Log-scaled `PageValues` comparison
+- Product-related browsing duration comparison
+- Gradient Boosting threshold tradeoff
+- Selected-model confusion matrix
+- Gradient Boosting feature importance
+- Secondary feature importance excluding `PageValues`
+
+Generated visuals are saved in the `images/` folder.
 
 ## Repository Structure
 
 ```text
 customer_purchase_prediction/
-  images/
-    customer_purchase_data.png
-  notebooks/
-    customer_purchase_prediction_logistic_regression.ipynb
-  .gitignore
-  README.md
+│
+├── data/
+│   └── online_shoppers_intention.csv    
+│
+├── images/
+│   ├── purchase_outcome_distribution.png
+│   ├── conversion_rate_by_visitor_type.png
+│   ├── log_pagevalues_by_purchase_outcome.png
+│   ├── log_product_related_duration_by_purchase_outcome.png
+│   ├── gradient_boosting_threshold_tradeoff.png
+│   ├── confusion_matrix_gradient_boosting_threshold_070.png
+│   ├── gradient_boosting_feature_importance.png
+│   └── gradient_boosting_secondary_feature_importance.png
+│
+├── notebooks/
+│   ├── customer_purchase_prediction_logistic_regression.ipynb
+│   └── customer_purchase_prediction_conversion_analytics.ipynb
+│
+├── .gitignore
+├── README.md
+└── requirements.txt
 ```
 
-## Notebook
+## Notebooks
 
-The main notebook is located at:
+### Main Notebook
+
+```text
+notebooks/customer_purchase_prediction_conversion_analytics.ipynb
+```
+
+This is the main flagship predictive analytics notebook.
+
+### Supporting Technical Notebook
 
 ```text
 notebooks/customer_purchase_prediction_logistic_regression.ipynb
 ```
 
+This earlier notebook demonstrates the mechanics of logistic regression from scratch, including the sigmoid function, cost function, gradient descent, regularization, prediction, and evaluation on a small instructional dataset.
+
 ## Tools and Libraries
 
-* Python
-* NumPy
-* Matplotlib
-* Jupyter Notebook
+- Python
+- NumPy
+- Pandas
+- Matplotlib
+- Seaborn
+- scikit-learn
+- Jupyter Notebook
 
+## How to Run
 
+1. Clone the repository.
+
+```bash
+git clone https://github.com/Eddy-bok/customer-purchase-prediction-conversion-analytics.git
+cd customer_purchase_prediction
+```
+
+2. Create and activate a virtual environment.
+
+```bash
+python -m venv .venv
+```
+
+On Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+On macOS/Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+3. Install dependencies.
+
+```bash
+pip install -r requirements.txt
+```
+
+4. Open the main notebook.
+
+```bash
+jupyter notebook notebooks/customer_purchase_prediction_conversion_analytics.ipynb
+```
+
+## Limitations and Future Improvements
+
+Although the final Gradient Boosting model performed well, `PageValues` was the dominant predictive feature. This may make the model highly effective, but it also means performance depends heavily on one feature that is closely associated with purchase behavior.
+
+The project also uses a static session-level dataset and does not include long-term customer history, customer identifiers, marketing campaign cost, or revenue value per transaction.
+
+Future improvements could include:
+
+- Testing XGBoost, LightGBM, or CatBoost
+- Calibrating predicted probabilities
+- Adding campaign-cost and expected-revenue analysis
+- Validating the model on newer customer-session data
+- Building a scoring pipeline for ranking likely purchase sessions
+- Creating a dashboard for conversion monitoring and threshold tradeoffs
 
 ## Author
 
-Edidiong Ibokete
+Edidiong Ibokete  
 [GitHub Profile](https://github.com/Eddy-bok)
